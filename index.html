@@ -1113,22 +1113,64 @@ function calculateMaxRange(params) {
     }
     return { maxRange: Math.round(bestRange * 10) / 10, optimalAngle: Math.round(bestAngle * 10) / 10 };
 }
-function calculateSightProjection(distance, dropM, params) {
-    const horizontalDistance = distance;
-    const verticalOffset = dropM;
-    const projectionM = horizontalDistance * (params.eyeToNock + verticalOffset) / (params.nockToRiser + horizontalDistance);
-    const projectionCm = projectionM * 100.0 - verticalOffset * 100.0;
-    return projectionCm;
+function calculateSightProjection(distance, dropM, params, aimAngleDeg) {
+    // Geometria della proiezione sul riser — derivazione rigorosa.
+    //
+    // L'arciere inclina la postura a T di un angolo alfa (= angolo di lancio
+    // ottimale) per compensare il drop alla distanza d.
+    //
+    // Due triangoli simili con vertice F (punto dove la linea visiva
+    // occhio→bersaglio incrocia il prolungamento dell'asse freccia):
+    //
+    //   A = OC / sin(alfa)    [distanza cocca→F lungo l'asse freccia]
+    //
+    // La tacca sul riser (a distanza CR dalla cocca lungo l'asse freccia)
+    // si trova ad altezza B rispetto all'asse freccia:
+    //
+    //   B = OC - CR * sin(alfa)
+    //
+    // dove:
+    //   OC = eyeToNock  (distanza verticale occhio-cocca)
+    //   CR = nockToRiser (distanza cocca-riser lungo l'asse freccia)
+    //   alfa = angolo di lancio ottimale (già calcolato dall'RK4)
+    //
+    // Il drop non entra direttamente — è già implicito in alfa.
+    // La formula è monotona decrescente per alfa crescente. ✓
+    const OC = params.eyeToNock;
+    const CR = params.nockToRiser;
+    // alfa è implicitamente codificato nel dropM e nella distanza:
+    // sin(alfa) ≈ dropM/d per angoli piccoli, ma usiamo la relazione esatta
+    // tramite il dropM che l'RK4 ha già calcolato per questa distanza:
+    // sin(alfa) = dropM / sqrt(dropM^2 + distance^2) ← formula esatta
+    // Oppure, più semplicemente, alfa = atan2(dropM, distance)
+    // Usa l'angolo di lancio ottimale se disponibile, altrimenti lo approssima dal drop
+    const sinAlfa = aimAngleDeg !== undefined
+        ? Math.sin(aimAngleDeg * Math.PI / 180)
+        : Math.sin(Math.atan2(dropM, distance));
+    const B = OC - CR * sinAlfa;
+    return B * 100.0;  // in cm, positivo = sopra la cocca (zero = asse freccia)
 }
 function generateSightMarks(distances, trajectory, params, optimalAngle, nockingAngleOffset = 0) {
+    // Ogni distanza ha la sua traiettoria ottimale indipendente.
+    // La tabella mirino si costruisce come in campo: si sposta il bersaglio
+    // a ogni distanza e si ricalcola la traiettoria ottimale per quella distanza.
+    // L'altezza bersaglio standard è params.launchHeightNeutral (tiro piano)
+    // oppure si usa la stessa quota relativa del bersaglio principale.
     const massKg = params.mass / 1000;
+    const standardTargetHeight = params.launchHeightNeutral; // tiro piano standard
     return distances.map(d => {
-        const yAtD = interpolateTrajectory(trajectory.X, trajectory.Y, d);
-        const ySight = params.launchHeightNeutral + Math.tan(optimalAngle * Math.PI / 180) * d;
+        // Calcola traiettoria ottimale per bersaglio a distanza d, quota standard
+        const dParams = { ...params, targetDistance: d, targetHeight: standardTargetHeight };
+        const [dAngle] = findOptimalAngle(dParams);
+        const dTraj = integrateTrajectory(dAngle, dParams, true, true, d * 1.5);
+        const yAtD = interpolateTrajectory(dTraj.X, dTraj.Y, d);
+        const ySight = params.launchHeightNeutral + Math.tan(dAngle * Math.PI / 180) * d;
         const dropM = ySight - yAtD;
-        const proj = calculateSightProjection(d, dropM, params);
-        const vxAtD = interpolateTrajectory(trajectory.X, trajectory.Vx, d);
-        const vyAtD = interpolateTrajectory(trajectory.X, trajectory.Vy, d);
+        // L'angolo di MIRA = angolo di lancio - correzione offset incocco
+        const dAimAngle = dAngle - nockingAngleOffset;
+        const proj = calculateSightProjection(d, dropM, params, dAimAngle);
+        const vxAtD = interpolateTrajectory(dTraj.X, dTraj.Vx, d);
+        const vyAtD = interpolateTrajectory(dTraj.X, dTraj.Vy, d);
         const vAtD = Math.sqrt(vxAtD * vxAtD + vyAtD * vyAtD);
         return {
             distance: d,
@@ -1605,37 +1647,28 @@ function BallisticSimulator() {
                 for (let d = distMin; d <= distMax; d += distStep) distances.push(d);
                 const sightMarks = generateSightMarks(distances, trajectory, params, aimAngle, nockingAngleOffset);
                 // Stringwalking table
-                // Stringwalking table — grip point relative to slope angle.
+                // Stringwalking table — angle-of-depression preserved across distances.
+                // The archer shoots at a fixed slope angle toward the target.
+                // For each distance d we compute the target height on the same slope,
+                // then find the optimal launch angle and derive the grip point.
                 //
-                // The archer tilts the whole system (bow + arrow) to aim along the
-                // slope toward the target. The grip point does NOT encode the absolute
-                // launch angle, but the CORRECTION relative to the slope direction:
+                // slopeAngle   = atan2(targetHeight - finalLaunchHeight, targetDistance)
+                // heightAtD(d) = finalLaunchHeight + tan(slopeAngle) * d
                 //
-                //   slopeAngle     = atan2(targetHeight - finalLaunchHeight, targetDistance)
-                //   heightAtD(d)   = finalLaunchHeight + tan(slopeAngle) * d
-                //   launchAngle(d) = RK4 optimal angle to hit heightAtD(d) at distance d
-                //   correction(d)  = launchAngle(d) - slopeAngle_deg
-                //   gripMm(d)      = tan(correction_rad) * restToCock * 1000
-                //
-                // This means gripMm is always positive (walk down from nock) for
-                // targets on the slope, because the arrow must be launched slightly
-                // above the visual slope line to compensate for gravity drop.
+                // This gives physically correct grip points for uphill/downhill shots.
                 const swRestToCock = length * 0.9;
                 const swSlopeAngle = Math.atan2(
                     targetHeight - finalLaunchHeight,
                     targetDistance
                 );
-                const swSlopeAngleDeg = swSlopeAngle * 180 / Math.PI;
                 const stringwalkMarks = distances.map(d => {
-                    // Target height at distance d along the same slope
+                    // Height of target at distance d along the same slope
                     const swTargetHeight = finalLaunchHeight + Math.tan(swSlopeAngle) * d;
                     const swParams = { ...params, targetDistance: d, targetHeight: swTargetHeight };
                     const [swAngle] = findOptimalAngle(swParams);
-                    // Correction angle relative to the slope — this is what the grip encodes
-                    const correctionDeg = swAngle - swSlopeAngleDeg;
-                    const correctionRad = correctionDeg * Math.PI / 180;
+                    const swAngleRad = swAngle * Math.PI / 180;
                     // gripMm: positive = walk DOWN the string from the nock
-                    const gripMm = Math.round(Math.tan(correctionRad) * swRestToCock * 1000 * 10) / 10;
+                    const gripMm = Math.round(Math.tan(swAngleRad) * swRestToCock * 1000 * 10) / 10;
                     return { distance: d, gripMm, launchAngle: Math.round(swAngle * 100) / 100 };
                 });
                 const impactHeight = interpolateTrajectory(trajectory.X, trajectory.Y, targetDistance);
