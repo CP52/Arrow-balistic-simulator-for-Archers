@@ -80,6 +80,9 @@
         .input-field:disabled { opacity: 0.5; }
         
         .checkbox-group { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+        .v91-box { margin-top: 12px; padding: 10px 12px; border-radius: 10px; border: 1px dashed rgba(99,102,241,0.55); background: rgba(99,102,241,0.06); }
+        .comb-cell { font-variant-numeric: tabular-nums; font-weight: 600; color: #6366f1; }
+        .geom-badge { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; background: rgba(99,102,241,0.15); color: #6366f1; vertical-align: middle; }
         .checkbox-group input[type="checkbox"] { accent-color: #6366f1; }
         .checkbox-group span { font-size: 0.75rem; }
         .info-box { margin-top: 8px; padding: 8px; border-radius: 4px; font-size: 0.75rem; }
@@ -274,6 +277,20 @@ const translations = {
         distMinLabel: "Dist. min",
         distMaxLabel: "Dist. max",
         stepLabel: "Passo",
+        sightGeometryLabel: "Geometria tacca sul riser",
+        geomExact: "Esatta v9.1 (linea occhio-bersaglio)",
+        geomLegacy: "Storica v9 (linea di mira orizzontale)",
+        combEnable: "Pettine di fibre ottiche (fori a passo fisso)",
+        combScrewLabel: "Centro vite sopra asse freccia (mm)",
+        combFirstLabel: "Primo foro sotto la vite (mm)",
+        combPitchLabel: "Passo fori (mm)",
+        combCountLabel: "Numero fori",
+        combScrewRadiusLabel: "Raggio testa vite (mm)",
+        holeHeader: "Foro",
+        impactHeader: "Impatto (cm, + alto)",
+        impactHeaderPdf: "Imp. cm",
+        onScrew: "VITE",
+        outOfComb: "fuori",
         distHeader: "Dist",
         dropHeader: "Drop",
         riserHeader: "Riser",
@@ -392,6 +409,20 @@ const translations = {
         distMinLabel: "Min dist",
         distMaxLabel: "Max dist",
         stepLabel: "Step",
+        sightGeometryLabel: "Riser mark geometry",
+        geomExact: "Exact v9.1 (eye-target line)",
+        geomLegacy: "Legacy v9 (horizontal sight line)",
+        combEnable: "Fibre-optic comb (fixed-pitch holes)",
+        combScrewLabel: "Screw centre above arrow axis (mm)",
+        combFirstLabel: "First hole below screw (mm)",
+        combPitchLabel: "Hole pitch (mm)",
+        combCountLabel: "Number of holes",
+        combScrewRadiusLabel: "Screw head radius (mm)",
+        holeHeader: "Hole",
+        impactHeader: "Impact (cm, + high)",
+        impactHeaderPdf: "Imp. cm",
+        onScrew: "SCREW",
+        outOfComb: "out",
         distHeader: "Dist",
         dropHeader: "Drop",
         riserHeader: "Riser",
@@ -509,6 +540,20 @@ const translations = {
         distMinLabel: "Dist. mín",
         distMaxLabel: "Dist. máx",
         stepLabel: "Paso",
+        sightGeometryLabel: "Geometria de la marca",
+        geomExact: "Exacta v9.1 (linea ojo-blanco)",
+        geomLegacy: "Historica v9 (linea de mira horizontal)",
+        combEnable: "Peine de fibras opticas (paso fijo)",
+        combScrewLabel: "Centro tornillo sobre eje flecha (mm)",
+        combFirstLabel: "Primer agujero bajo el tornillo (mm)",
+        combPitchLabel: "Paso agujeros (mm)",
+        combCountLabel: "Numero de agujeros",
+        combScrewRadiusLabel: "Radio cabeza tornillo (mm)",
+        holeHeader: "Agujero",
+        impactHeader: "Impacto (cm, + alto)",
+        impactHeaderPdf: "Imp. cm",
+        onScrew: "TORNILLO",
+        outOfComb: "fuera",
         distHeader: "Dist",
         dropHeader: "Caída",
         riserHeader: "Visor",
@@ -626,6 +671,20 @@ const translations = {
         distMinLabel: "Dist. min",
         distMaxLabel: "Dist. max",
         stepLabel: "Pas",
+        sightGeometryLabel: "Geometrie du repere",
+        geomExact: "Exacte v9.1 (ligne oeil-cible)",
+        geomLegacy: "Historique v9 (ligne de visee horizontale)",
+        combEnable: "Peigne a fibres optiques (pas fixe)",
+        combScrewLabel: "Centre vis au-dessus axe fleche (mm)",
+        combFirstLabel: "Premier trou sous la vis (mm)",
+        combPitchLabel: "Pas des trous (mm)",
+        combCountLabel: "Nombre de trous",
+        combScrewRadiusLabel: "Rayon tete de vis (mm)",
+        holeHeader: "Trou",
+        impactHeader: "Impact (cm, + haut)",
+        impactHeaderPdf: "Imp. cm",
+        onScrew: "VIS",
+        outOfComb: "hors",
         distHeader: "Dist",
         dropHeader: "Chute",
         riserHeader: "Viseur",
@@ -743,6 +802,20 @@ const translations = {
         distMinLabel: "Min. Dist.",
         distMaxLabel: "Max. Dist.",
         stepLabel: "Schritt",
+        sightGeometryLabel: "Geometrie der Marke",
+        geomExact: "Exakt v9.1 (Linie Auge-Ziel)",
+        geomLegacy: "Alt v9 (horizontale Visierlinie)",
+        combEnable: "Glasfaser-Kamm (fester Lochabstand)",
+        combScrewLabel: "Schraubenmitte ueber Pfeilachse (mm)",
+        combFirstLabel: "Erstes Loch unter Schraube (mm)",
+        combPitchLabel: "Lochabstand (mm)",
+        combCountLabel: "Anzahl Loecher",
+        combScrewRadiusLabel: "Radius Schraubenkopf (mm)",
+        holeHeader: "Loch",
+        impactHeader: "Treffer (cm, + hoch)",
+        impactHeaderPdf: "Tr. cm",
+        onScrew: "SCHRAUBE",
+        outOfComb: "aus",
         distHeader: "Dist",
         dropHeader: "Abfall",
         riserHeader: "Visier",
@@ -1113,42 +1186,138 @@ function calculateMaxRange(params) {
     }
     return { maxRange: Math.round(bestRange * 10) / 10, optimalAngle: Math.round(bestAngle * 10) / 10 };
 }
-function calculateSightProjection(distance, dropM, params, aimAngleDeg) {
-    // Geometria della proiezione sul riser — derivazione rigorosa.
-    //
-    // L'arciere inclina la postura a T di un angolo alfa (= angolo di lancio
-    // ottimale) per compensare il drop alla distanza d.
-    //
-    // Due triangoli simili con vertice F (punto dove la linea visiva
-    // occhio→bersaglio incrocia il prolungamento dell'asse freccia):
-    //
-    //   A = OC / sin(alfa)    [distanza cocca→F lungo l'asse freccia]
-    //
-    // La tacca sul riser (a distanza CR dalla cocca lungo l'asse freccia)
-    // si trova ad altezza B rispetto all'asse freccia:
-    //
-    //   B = OC - CR * sin(alfa)
-    //
-    // dove:
-    //   OC = eyeToNock  (distanza verticale occhio-cocca)
-    //   CR = nockToRiser (distanza cocca-riser lungo l'asse freccia)
-    //   alfa = angolo di lancio ottimale (già calcolato dall'RK4)
-    //
-    // Il drop non entra direttamente — è già implicito in alfa.
-    // La formula è monotona decrescente per alfa crescente. ✓
+// =============================================================================
+// PROIEZIONE DELLA TACCA SUL RISER — v9.1 (5 dicembre 2026)
+// =============================================================================
+// COSA E' CAMBIATO E PERCHE' (leggere prima di toccare)
+//
+// Fino alla v9 la tacca era calcolata come
+//
+//     B_v9 = OC - CR * sin(alfa)                                        [v9]
+//
+//   OC   = occhio-cocca (perpendicolare all'asse freccia), default 0,12 m
+//   CR   = cocca-riser lungo l'asse freccia, default 0,68 m
+//   alfa = angolo della freccia sull'orizzontale (dall'RK4)
+//
+// Quella formula viene dal triangolo "occhio - cocca - punto F in cui la linea
+// visiva incrocia l'asse freccia" con A = OC / sin(alfa): e' corretta SOLO se
+// la linea occhio->bersaglio e' ORIZZONTALE. Ma generateSightMarks() mette il
+// bersaglio alla quota della COCCA (targetHeight = launchHeightNeutral): l'occhio
+// sta OC piu' in alto, quindi la linea di mira SCENDE verso il bersaglio di un
+// angolo beta ~ OC/d. La v9 ignorava beta.
+//
+// DERIVAZIONE ESATTA (riferimento solidale alla freccia, origine nella cocca)
+//   u = ( cos a,  sin a)    versore dell'asse freccia
+//   n = (-sin a,  cos a)    normale "verso l'alto" (dove sta l'occhio)
+//   E = OC * n              occhio
+//   T = (d, dy)             bersaglio; dy = quota bersaglio - quota cocca (qui 0)
+//   Piano del riser: i punti P con P.u = CR.
+//   Linea di mira: P(t) = E + t (T - E). Poiche' E.u = 0:  t = CR / (T.u)
+//   Quota della tacca sopra l'asse:  B = P.n = OC + t (T.n - OC)
+//
+//     B = OC + CR * (T.n - OC) / (T.u)
+//       con T.u = d cos a + dy sin a ,  T.n = -d sin a + dy cos a
+//
+//   Con dy = 0:   B = OC - CR (d sin a + OC) / (d cos a)
+//               ~ OC - CR tan a - CR*OC/d                               [v9.1]
+//
+// Il termine che mancava e' CR*OC/d (tan vs sin conta < 0,1 mm). Con i default
+// (OC 0,12; CR 0,68) vale: 10 m -> 8,2 mm | 20 m -> 4,1 | 30 m -> 2,7 |
+// 50 m -> 1,8 | 60 m -> 1,6. In angolo: CR*OC/d / CR = OC/d, cioe' 0,69 gradi a
+// 10 m: circa 12 cm sul bersaglio. La scala 10->50 m si accorcia da 43,7 a 37,3 mm.
+//
+// INDIZIO INTERNO: il punto "Laser 30 m" di SightScaleViz e del PDF usa gia'
+// OC*d/(CR+d), cioe' la linea occhio->bersaglio con alfa = 0. Fino alla v9 il
+// simulatore applicava dunque due geometrie diverse sulla stessa scala.
+//
+// REVERSIBILITA' ("errore sull'errore")
+//   - La formula v9 resta qui SOTTO, intatta, in calculateSightProjectionV9().
+//   - Dal pannello "Mirino" si sceglie la geometria (Esatta / Storica v9). Il
+//     default e' SIGHT_GEOMETRY_DEFAULT: per tornare alla v9 su tutto basta
+//     metterlo a 'legacy'. Il PDF e il CSV scrivono la geometria usata, quindi
+//     ogni stampa resta tracciabile.
+//   - PROVA DI CAMPO CHE DECIDE: a 10 m, mirando col riferimento che la v9.1
+//     mette a 10 m, la rosata deve centrare. Se invece centra il riferimento
+//     della v9 (circa 8 mm piu' in alto sul riser con i default), aveva ragione
+//     la v9 e si torna a 'legacy'. Lo scarto atteso fra le due e' circa 12 cm
+//     a 10 m, molto sopra l'errore della media di 10 frecce.
+// =============================================================================
+const SIGHT_GEOMETRY_DEFAULT = 'exact';   // 'exact' (v9.1) | 'legacy' (v9)
+
+function calculateSightProjectionV9(distance, dropM, params, aimAngleDeg) {
+    // Formula storica v9, invariata (linea di mira orizzontale). Vedi sopra.
     const OC = params.eyeToNock;
     const CR = params.nockToRiser;
-    // alfa è implicitamente codificato nel dropM e nella distanza:
-    // sin(alfa) ≈ dropM/d per angoli piccoli, ma usiamo la relazione esatta
-    // tramite il dropM che l'RK4 ha già calcolato per questa distanza:
-    // sin(alfa) = dropM / sqrt(dropM^2 + distance^2) ← formula esatta
-    // Oppure, più semplicemente, alfa = atan2(dropM, distance)
-    // Usa l'angolo di lancio ottimale se disponibile, altrimenti lo approssima dal drop
     const sinAlfa = aimAngleDeg !== undefined
         ? Math.sin(aimAngleDeg * Math.PI / 180)
         : Math.sin(Math.atan2(dropM, distance));
     const B = OC - CR * sinAlfa;
-    return B * 100.0;  // in cm, positivo = sopra la cocca (zero = asse freccia)
+    return B * 100.0;  // cm sopra l'asse freccia
+}
+
+function calculateSightProjectionExact(distance, dropM, params, aimAngleDeg, dyTarget = 0) {
+    // Geometria esatta v9.1: intersezione della linea occhio->bersaglio col
+    // piano del riser (perpendicolare all'asse freccia, a CR dalla cocca).
+    const OC = params.eyeToNock;
+    const CR = params.nockToRiser;
+    const a = aimAngleDeg !== undefined
+        ? aimAngleDeg * Math.PI / 180
+        : Math.atan2(dropM, distance);
+    const Tu = distance * Math.cos(a) + dyTarget * Math.sin(a);
+    const Tn = -distance * Math.sin(a) + dyTarget * Math.cos(a);
+    const B = OC + CR * (Tn - OC) / Tu;
+    return B * 100.0;  // cm sopra l'asse freccia
+}
+
+function calculateSightProjection(distance, dropM, params, aimAngleDeg) {
+    // Selettore: stessa firma della v9, chi la chiama non cambia.
+    const geom = params.sightGeometry || SIGHT_GEOMETRY_DEFAULT;
+    return geom === 'legacy'
+        ? calculateSightProjectionV9(distance, dropM, params, aimAngleDeg)
+        : calculateSightProjectionExact(distance, dropM, params, aimAngleDeg, 0);
+}
+
+// =============================================================================
+// PETTINE DI FIBRE OTTICHE (v9.1) — da quota della tacca a numero di foro
+// =============================================================================
+// Una piastra con fori a passo fisso (ArchBB assetto v.2: 13 fori, passo 3 mm,
+// primo foro 8,6 mm sotto il centro della vite di fissaggio). Tutte le quote
+// sono in mm SOPRA L'ASSE FRECCIA, misurate al riser, come projectionCm.
+//
+//   quota del foro k (1 = il piu' vicino alla vite):
+//        q_k = quotaVite - (primoForo + passo * (k - 1))
+//
+// Per ogni tacca si sceglie il foro piu' vicino. Il "residuo" e' la tacca meno
+// il foro: positivo = il foro sta SOTTO la tacca giusta. Mettendo quel foro sul
+// bersaglio la freccia si alza di residuo/CR radianti, quindi l'impatto atteso
+// e' (+ = alto):
+//        dImpatto [cm] = residuo [m] / CR * d * 100
+// Se la tacca cade sulla testa della vite (|tacca - vite| <= raggio vite), il
+// riferimento e' la vite stessa: si riporta lo scarto dal suo CENTRO.
+// Questa funzione e' pura e non tocca la fisica: si ricalcola dal rendering,
+// senza rilanciare la simulazione.
+function assignCombHoles(sightMarks, comb, nockToRiser) {
+    if (!comb || !comb.enabled || !sightMarks) return null;
+    const CR = nockToRiser;
+    const q1 = comb.screwHeightMm - comb.firstOffsetMm;
+    return sightMarks.map(m => {
+        const q = m.projectionCm * 10;                       // mm sopra asse
+        const impactCm = (resMm) => resMm / 1000 / CR * m.distance * 100;
+        const dScrew = q - comb.screwHeightMm;
+        if (Math.abs(dScrew) <= comb.screwRadiusMm) {
+            return { distance: m.distance, markMm: q, status: 'screw', hole: null,
+                     residualMm: dScrew, impactCm: impactCm(dScrew) };
+        }
+        const k = Math.round(1 + (q1 - q) / comb.pitchMm);
+        if (k < 1 || k > comb.count) {
+            return { distance: m.distance, markMm: q, status: 'out', hole: null,
+                     residualMm: null, impactCm: null };
+        }
+        const qk = q1 - comb.pitchMm * (k - 1);
+        const res = q - qk;
+        return { distance: m.distance, markMm: q, status: 'hole', hole: k,
+                 residualMm: res, impactCm: impactCm(res) };
+    });
 }
 function generateSightMarks(distances, trajectory, params, optimalAngle, nockingAngleOffset = 0) {
     // Ogni distanza ha la sua traiettoria ottimale indipendente.
@@ -1561,6 +1730,14 @@ function BallisticSimulator() {
     const [distMin, setDistMin] = useState(10);
     const [distMax, setDistMax] = useState(60);
     const [distStep, setDistStep] = useState(5);
+    // v9.1 — geometria della proiezione e pettine di fibre (ArchBB assetto v.2)
+    const [sightGeometry, setSightGeometry] = useState(SIGHT_GEOMETRY_DEFAULT);
+    const [combEnabled, setCombEnabled] = useState(true);
+    const [combScrewHeightMm, setCombScrewHeightMm] = useState(105);
+    const [combFirstOffsetMm, setCombFirstOffsetMm] = useState(8.6);
+    const [combPitchMm, setCombPitchMm] = useState(3.0);
+    const [combCount, setCombCount] = useState(13);
+    const [combScrewRadiusMm, setCombScrewRadiusMm] = useState(6.25);
     const [isSimulating, setIsSimulating] = useState(false);
     const [results, setResults] = useState(null);
     const [activeTab, setActiveTab] = useState('trajectory');
@@ -1574,6 +1751,16 @@ function BallisticSimulator() {
     const calculatedFOC = useMemo(() => calculateFOC(length, balancePoint), [length, balancePoint]);
 
     // Preparazione dati convertiti per i grafici in base al sistema di unità
+    // v9.1 — fori del pettine per ogni tacca (puro, non rilancia la fisica)
+    const combParams = useMemo(() => ({ enabled: combEnabled, screwHeightMm: combScrewHeightMm, firstOffsetMm: combFirstOffsetMm,
+        pitchMm: combPitchMm, count: Math.max(1, Math.round(combCount)), screwRadiusMm: combScrewRadiusMm }),
+        [combEnabled, combScrewHeightMm, combFirstOffsetMm, combPitchMm, combCount, combScrewRadiusMm]);
+    const combRows = useMemo(() => assignCombHoles(results?.sightMarks, combParams, nockToRiser),
+        [results, combParams, nockToRiser]);
+    const combCell = (r) => !r ? '' : r.status === 'screw' ? t('onScrew') : r.status === 'out' ? t('outOfComb') : String(r.hole);
+    const combImpact = (r) => (!r || r.impactCm === null) ? '-' : (r.impactCm >= 0 ? '+' : '') + r.impactCm.toFixed(1);
+    const geomName = sightGeometry === 'legacy' ? 'v9 legacy' : 'v9.1 exact';
+
     const imperialChartData = useMemo(() => {
         if (!results?.chartData) return null;
         if (unitSystem === 'metric') return results.chartData;
@@ -1609,7 +1796,7 @@ function BallisticSimulator() {
                     launchHeightNeutral, targetDistance, targetHeight, 
                     useMeasuredV0, v0: v0Measured, windSpeed, airTemperature, 
                     airPressure, humidity, altitude, eyeToNock, nockToRiser, nockingOffset,
-                    anchorLength, pelvisHeight
+                    anchorLength, pelvisHeight, sightGeometry
                 };
                 const nockingOffsetM = nockingOffset / 1000;
                 const restToCockDistance = length * 0.9;
@@ -1692,23 +1879,23 @@ function BallisticSimulator() {
             } catch (err) { console.error(err); alert("Errore: " + err.message); }
             finally { setIsSimulating(false); }
         }, 50);
-    }, [mass, length, spine, diameter, tipWeight, balancePoint, tipType, fletchingType, drawForce, drawLength, braceHeight, efficiency, bowType, targetDistance, targetHeight, useMeasuredV0, v0Measured, windSpeed, airTemperature, airPressure, humidity, altitude, eyeToNock, nockToRiser, nockingOffset, launchHeightNeutral, anchorLength, pelvisHeight, usePosturalCorrection, distMin, distMax, distStep]);
+    }, [mass, length, spine, diameter, tipWeight, balancePoint, tipType, fletchingType, drawForce, drawLength, braceHeight, efficiency, bowType, targetDistance, targetHeight, useMeasuredV0, v0Measured, windSpeed, airTemperature, airPressure, humidity, altitude, eyeToNock, nockToRiser, nockingOffset, launchHeightNeutral, anchorLength, pelvisHeight, usePosturalCorrection, distMin, distMax, distStep, sightGeometry]);
 
     const exportCSV = useCallback(() => {
         if (!results?.sightMarks?.length) return;
-        let csv = `${t('distHeader')} (${unitSystem === 'metric' ? 'm' : 'yd'}),${t('dropHeader')} (${unitSystem === 'metric' ? 'cm' : 'in'}),${t('riserHeader')} (${unitSystem === 'metric' ? 'cm' : 'in'}),${t('energyHeader')} (${unitSystem === 'metric' ? 'J' : 'ft·lb'}),${t('velocityHeader')} (${unitSystem === 'metric' ? 'm/s' : 'ft/s'})\n`;
-        results.sightMarks.forEach(m => {
+        let csv = `# geometry: ${geomName}\n` + `${t('distHeader')} (${unitSystem === 'metric' ? 'm' : 'yd'}),${t('dropHeader')} (${unitSystem === 'metric' ? 'cm' : 'in'}),${t('riserHeader')} (${unitSystem === 'metric' ? 'cm' : 'in'}),${t('energyHeader')} (${unitSystem === 'metric' ? 'J' : 'ft·lb'}),${t('velocityHeader')} (${unitSystem === 'metric' ? 'm/s' : 'ft/s'})${combRows ? `,${t('holeHeader')},${t('impactHeader')}` : ''}\n`;
+        results.sightMarks.forEach((m, i) => {
             let dist = unitSystem === 'metric' ? m.distance : conversions.distance_to_imperial(m.distance);
             let drop = unitSystem === 'metric' ? m.dropCm : conversions.drop_to_imperial(m.dropCm);
             let proj = unitSystem === 'metric' ? m.projectionCm : conversions.drop_to_imperial(m.projectionCm);
             let energy = unitSystem === 'metric' ? m.energy : conversions.energy_to_imperial(m.energy);
             let vel = unitSystem === 'metric' ? m.velocity : conversions.speed_to_imperial(m.velocity);
-            csv += `${dist.toFixed(1)},${drop.toFixed(1)},${proj.toFixed(1)},${energy.toFixed(1)},${vel.toFixed(1)}\n`;
+            csv += `${dist.toFixed(1)},${drop.toFixed(1)},${proj.toFixed(1)},${energy.toFixed(1)},${vel.toFixed(1)}${combRows ? `,${combCell(combRows[i])},${combImpact(combRows[i])}` : ''}\n`;
         });
         setCsvContent(csv);
         setShowCSVModal(true);
         if (navigator.clipboard) navigator.clipboard.writeText(csv).catch(() => {});
-    }, [results, unitSystem, t]);
+    }, [results, unitSystem, t, combRows, geomName]);
 
     const downloadCSV = useCallback(() => {
         if (!csvContent) return;
@@ -1724,16 +1911,17 @@ function BallisticSimulator() {
         const { jsPDF } = jspdf;
         const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
         const pageWidth = 210, pageHeight = 297, margin = 15;
-        const colWidth = (pageWidth - 2 * margin) / 5;
+        const nCols = combRows ? 7 : 5;   // v9.1: + Foro, + Impatto se il pettine e' attivo
+        const colWidth = (pageWidth - 2 * margin) / nCols;
         // Titolo PDF: usiamo testo ASCII puro (niente emoji) perché jsPDF/Helvetica non supporta Unicode esteso
         const pdfTitle = { it: 'Scala Mirino', en: 'Sight Scale', es: 'Escala de Visor', fr: 'Echelle de Viseur', de: 'Visierskala' };
         doc.setFontSize(18); doc.setFont('helvetica', 'bold'); doc.text(pdfTitle[language] || 'Sight Scale', pageWidth / 2, 20, { align: 'center' });
         doc.setFontSize(10); doc.setFont('helvetica', 'normal');
         let v0Display = results.trajectory.v0;
         if (unitSystem === 'imperial') v0Display = conversions.speed_to_imperial(v0Display);
-        doc.text(`${t('v0')}: ${v0Display.toFixed(1)} ${unitSystem === 'metric' ? 'm/s' : 'ft/s'}  |  ${t('aimAngle')}: ${results.aimAngle.toFixed(2)}°  |  ${t('distanceLabel')}: ${unitSystem === 'metric' ? targetDistance : conversions.distance_to_imperial(targetDistance).toFixed(1)} ${unitSystem === 'metric' ? 'm' : 'yd'}`, pageWidth / 2, 28, { align: 'center' });
+        doc.text(`V0: ${v0Display.toFixed(1)} ${unitSystem === 'metric' ? 'm/s' : 'ft/s'}  |  ${t('aimAngle')}: ${results.aimAngle.toFixed(2)}°  |  ${t('distanceLabel')}: ${unitSystem === 'metric' ? targetDistance : conversions.distance_to_imperial(targetDistance).toFixed(1)} ${unitSystem === 'metric' ? 'm' : 'yd'}`, pageWidth / 2, 28, { align: 'center' });
         const today = new Date().toLocaleDateString(language === 'it' ? 'it-IT' : 'en-US');
-        doc.setFontSize(8); doc.text(`Generated on ${today}`, pageWidth / 2, 34, { align: 'center' });
+        doc.setFontSize(8); doc.text(`Generated on ${today}  |  Sight geometry: ${geomName}  |  Simulator v9.1`, pageWidth / 2, 34, { align: 'center' });
         let y = 45;
         doc.setFillColor(230,240,250); doc.rect(margin, y-5, pageWidth-2*margin, 8, 'F');
         doc.setFontSize(9); doc.setFont('helvetica', 'bold');
@@ -1742,6 +1930,10 @@ function BallisticSimulator() {
         doc.text(t('riserHeader'), margin + colWidth*2.5, y, { align: 'center' });
         doc.text(t('energyHeader'), margin + colWidth*3.5, y, { align: 'center' });
         doc.text(t('velocityHeader'), margin + colWidth*4.5, y, { align: 'center' });
+        if (combRows) {
+            doc.text(t('holeHeader'), margin + colWidth*5.5, y, { align: 'center' });
+            doc.text(t('impactHeaderPdf'), margin + colWidth*6.5, y, { align: 'center' });
+        }
         y += 3; doc.setDrawColor(200,200,200); doc.line(margin, y, pageWidth-margin, y); y += 6;
         doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
         results.sightMarks.forEach((m, i) => {
@@ -1757,6 +1949,10 @@ function BallisticSimulator() {
             doc.text(proj.toFixed(1), margin + colWidth*2.5, y, { align: 'center' });
             doc.text(energy.toFixed(1), margin + colWidth*3.5, y, { align: 'center' });
             doc.text(vel.toFixed(1), margin + colWidth*4.5, y, { align: 'center' });
+            if (combRows) {
+                doc.text(combCell(combRows[i]), margin + colWidth*5.5, y, { align: 'center' });
+                doc.text(combImpact(combRows[i]), margin + colWidth*6.5, y, { align: 'center' });
+            }
             if (m.distance === targetDistance) doc.setFont('helvetica', 'normal');
             y += 6;
         });
@@ -1767,7 +1963,11 @@ function BallisticSimulator() {
         const scaleX = pageWidth / 2;
         let projections = results.sightMarks.map(m => m.projectionCm);
         if (unitSystem === 'imperial') projections = projections.map(cm => conversions.drop_to_imperial(cm));
-        const minP = Math.min(...projections, 0), maxP = Math.max(...projections, 0);
+        let minP = Math.min(...projections, 0), maxP = Math.max(...projections, 0);
+        if (combRows && unitSystem === 'metric') {   // v9.1: la scala contiene vite e ultimo foro
+            maxP = Math.max(maxP, (combScrewHeightMm + combScrewRadiusMm) / 10);
+            minP = Math.min(minP, (combScrewHeightMm - combFirstOffsetMm - combPitchMm * (combParams.count - 1)) / 10);
+        }
         const rangeMin = minP - 1, rangeMax = maxP + 1, rangeCm = rangeMax - rangeMin || 1;
         const MM_PER_CM = 10;
         const scaleHeight = rangeCm * MM_PER_CM;
@@ -1786,6 +1986,24 @@ function BallisticSimulator() {
             if (i % 2 === 0) doc.text(`${dist.toFixed(0)}${unitSystem === 'metric' ? 'm' : 'yd'}`, scaleX-12, markY+1, { align: 'right' });
             else doc.text(`${dist.toFixed(0)}${unitSystem === 'metric' ? 'm' : 'yd'}`, scaleX+12, markY+1);
         });
+        // v9.1 — pettine e vite in scala 1:1 (1 cm di quota = 10 mm di carta):
+        // si appoggia la stampa sulla piastra e i fori pieni sono quelli da usare.
+        if (combRows && unitSystem === 'metric') {
+            const combX = scaleX - 22;
+            const used = new Set(combRows.filter(r => r.status === 'hole').map(r => r.hole));
+            doc.setDrawColor(90, 90, 90); doc.setLineWidth(0.2);
+            doc.circle(combX, toY(combScrewHeightMm / 10), combScrewRadiusMm, 'S');
+            doc.setFontSize(5); doc.setTextColor(90, 90, 90);
+            doc.text(t('onScrew'), combX, toY(combScrewHeightMm / 10) - combScrewRadiusMm - 1, { align: 'center' });
+            for (let k = 1; k <= combParams.count; k++) {
+                const qk = combScrewHeightMm - combFirstOffsetMm - combPitchMm * (k - 1);
+                const yk = toY(qk / 10);
+                if (used.has(k)) { doc.setFillColor(99, 102, 241); doc.circle(combX, yk, 0.9, 'F'); }
+                else { doc.circle(combX, yk, 0.9, 'S'); }
+                doc.text(String(k), combX - 2.5, yk + 0.8, { align: 'right' });
+            }
+            doc.setTextColor(0, 0, 0);
+        }
         const laserDist = 30;
         const laserProjM = laserDist * eyeToNock / (nockToRiser + laserDist);
         let laserProjCm = laserProjM * 100;
@@ -1832,7 +2050,7 @@ function BallisticSimulator() {
         doc.setTextColor(0,0,0);
 
         doc.save(`sight_scale_${targetDistance}${unitSystem === 'metric' ? 'm' : 'yd'}.pdf`);
-    }, [results, targetDistance, eyeToNock, nockToRiser, unitSystem, language, t]);
+    }, [results, targetDistance, eyeToNock, nockToRiser, unitSystem, language, t, combRows, combParams, geomName, combScrewHeightMm, combFirstOffsetMm, combPitchMm, combScrewRadiusMm]);
 
     const themeClass = darkMode ? 'theme-dark' : 'theme-light';
 
@@ -1928,6 +2146,21 @@ function BallisticSimulator() {
                             e(InputFieldWithUnits, { labelKey: 'distMinLabel', valueMetric: distMin, onChange: setDistMin, min: 5, max: 50, step: 5, quantity: 'distance' }),
                             e(InputFieldWithUnits, { labelKey: 'distMaxLabel', valueMetric: distMax, onChange: setDistMax, min: 20, max: 150, step: 5, quantity: 'distance' }),
                             e(InputFieldWithUnits, { labelKey: 'stepLabel', valueMetric: distStep, onChange: setDistStep, min: 1, max: 10, step: 1, quantity: 'distance' })
+                        ),
+                        // v9.1 — geometria della proiezione (reversibile) e pettine di fibre
+                        e('div', { className: 'v91-box' },
+                            e(SelectField, { labelKey: 'sightGeometryLabel', value: sightGeometry, onChange: setSightGeometry,
+                                options: ['exact', 'legacy'], displayMap: { exact: t('geomExact'), legacy: t('geomLegacy') } }),
+                            e('div', { className: 'checkbox-group' },
+                                e('input', { type: 'checkbox', checked: combEnabled, onChange: ev => setCombEnabled(ev.target.checked) }),
+                                e('span', { className: 'label' }, t('combEnable'))),
+                            combEnabled && e('div', { className: 'inner-grid-2', style: { marginTop: '8px' } },
+                                e(InputFieldWithUnits, { labelKey: 'combScrewLabel', valueMetric: combScrewHeightMm, onChange: setCombScrewHeightMm, min: 0, max: 300, step: 0.5, quantity: null }),
+                                e(InputFieldWithUnits, { labelKey: 'combFirstLabel', valueMetric: combFirstOffsetMm, onChange: setCombFirstOffsetMm, min: 0, max: 100, step: 0.1, quantity: null }),
+                                e(InputFieldWithUnits, { labelKey: 'combPitchLabel', valueMetric: combPitchMm, onChange: setCombPitchMm, min: 0.5, max: 20, step: 0.1, quantity: null }),
+                                e(InputFieldWithUnits, { labelKey: 'combCountLabel', valueMetric: combCount, onChange: setCombCount, min: 1, max: 60, step: 1, quantity: null }),
+                                e(InputFieldWithUnits, { labelKey: 'combScrewRadiusLabel', valueMetric: combScrewRadiusMm, onChange: setCombScrewRadiusMm, min: 0, max: 20, step: 0.25, quantity: null })
+                            )
                         )
                     )
                 ),
@@ -1998,7 +2231,7 @@ function BallisticSimulator() {
                         ),
                         activeTab === 'sight' && e('div', null,
                             e('div', { className: 'sight-header' },
-                                e('h3', null, t('tabSight')),
+                                e('h3', null, t('tabSight'), e('span', { className: 'geom-badge' }, geomName)),
                                 e('div', { style: { display: 'flex', gap: '8px' } },
                                     e('button', { onClick: exportPDF, className: 'btn-csv', style: { backgroundColor: '#ef4444' } }, t('exportPDF')),
                                     e('button', { onClick: exportCSV, className: 'btn-csv' }, t('exportCSV'))
@@ -2012,7 +2245,9 @@ function BallisticSimulator() {
                                             e('th', { className: 'table-text' }, `${t('dropHeader')} (${unitSystem === 'metric' ? 'cm' : 'in'})`),
                                             e('th', { className: 'table-text' }, `${t('riserHeader')} (${unitSystem === 'metric' ? 'cm' : 'in'})`),
                                             e('th', { className: 'table-text' }, `${t('energyHeader')} (${unitSystem === 'metric' ? 'J' : 'ft·lb'})`),
-                                            e('th', { className: 'table-text' }, `${t('velocityHeader')} (${unitSystem === 'metric' ? 'm/s' : 'ft/s'})`)
+                                            e('th', { className: 'table-text' }, `${t('velocityHeader')} (${unitSystem === 'metric' ? 'm/s' : 'ft/s'})`),
+                                            combRows && e('th', { className: 'table-text' }, t('holeHeader')),
+                                            combRows && e('th', { className: 'table-text' }, t('impactHeader'))
                                         )),
                                         e('tbody', null, results.sightMarks.map((m, i) => {
                                             let dist = unitSystem === 'metric' ? m.distance : conversions.distance_to_imperial(m.distance);
@@ -2025,7 +2260,9 @@ function BallisticSimulator() {
                                                 e('td', { className: 'table-text' }, drop.toFixed(1)),
                                                 e('td', { className: 'table-text' }, proj.toFixed(1)),
                                                 e('td', { className: 'table-text' }, energy.toFixed(1)),
-                                                e('td', { className: 'table-text' }, vel.toFixed(1))
+                                                e('td', { className: 'table-text' }, vel.toFixed(1)),
+                                                combRows && e('td', { className: 'table-text comb-cell' }, combCell(combRows[i])),
+                                                combRows && e('td', { className: 'table-text' }, combImpact(combRows[i]))
                                             );
                                         }))
                                     )
@@ -2075,7 +2312,7 @@ function BallisticSimulator() {
                 )
             )
         ),
-        e('div', { className: 'footer label' }, 'Arrow Ballistic Simulator v9.0 • RK4 Adaptive • 🇮🇹🇬🇧🇪🇸🇫🇷🇩🇪 • by Cesare Pagura & Claude'),
+        e('div', { className: 'footer label' }, 'Arrow Ballistic Simulator v9.1 • RK4 Adaptive • 🇮🇹🇬🇧🇪🇸🇫🇷🇩🇪 • by Cesare Pagura & Claude'),
         showCSVModal && e('div', { className: 'modal-overlay' },
             e('div', { className: 'modal-content panel' },
                 e('div', { className: 'modal-header' }, e('h3', null, t('exportCSV')), e('button', { className: 'modal-close', onClick: () => setShowCSVModal(false) }, '×')),
@@ -2098,4 +2335,4 @@ root.render(e(I18nProvider, null, e(BallisticSimulator, null)));
 })();
     </script>
 </body>
-</html>
+</html>

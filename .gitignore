@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 .DS_Store
 build.py
+
+# materiale pesante, solo locale
+materiale/*.psd
+materiale/video/
